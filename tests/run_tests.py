@@ -61,6 +61,10 @@ def main():
     suite = unittest.defaultTestLoader.loadTestsFromNames([f"test_{a.only}"])
     started = time.time()
     result = unittest.TextTestRunner(verbosity=1).run(suite)
+    if os.environ.get("GITHUB_ACTIONS"):  # shown on the page of the run, readable without signing in (the logs are not)
+        for test, trace in (result.failures + result.errors)[:8]:
+            text = trace.strip()[-1500:].replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+            print(f"\n::error title={str(test).split(' ')[0]}::{text}", flush=True)
     print(f"\n{result.testsRun} tests, {len(result.failures)} failed, {len(result.errors)} errors, "
           f"{len(result.skipped)} skipped, {time.time() - started:.0f} s")
     return 0 if result.wasSuccessful() else 1

@@ -60,7 +60,9 @@ jobs:
           cp -R "$RUNNER_TEMP/x/HomeCoin" "$RUNNER_TEMP/suite"
           HC_PROJECT="$RUNNER_TEMP/suite" "$RUNNER_TEMP/suite/python/bin/python3" tests/run_tests.py --quick
       - name: Desktop integration on Ubuntu
+        if: ${{ !cancelled() }} # one run shows every problem
         run: |
+          trap 'echo "::error title=Desktop integration::$BASH_COMMAND"' ERR
           sudo apt-get update -q && sudo apt-get install -y -q desktop-file-utils xdg-utils
           export HOME="$RUNNER_TEMP/home"; mkdir "$HOME"
           unset XDG_DATA_HOME XDG_CONFIG_HOME
@@ -68,13 +70,19 @@ jobs:
           desktop-file-validate "$HOME"/.local/share/applications/homecoin*.desktop "$HOME/.config/autostart/homecoin.desktop"
           test "$(xdg-mime query default x-scheme-handler/homecoin)" = homecoin-link.desktop
       - name: Install, start, update and uninstall on several distributions
+        if: ${{ !cancelled() }}
         run: |
+          out="$RUNNER_TEMP/out.txt"
           failed=""
           for image in ubuntu:20.04 ubuntu:24.04 debian:11 debian:13 fedora:latest opensuse/leap:15.6 archlinux:latest; do
             echo "::group::$image"
             docker run --rm --network none --user 1000:1000 -e HOME=/home/t --tmpfs /home/t:exec,uid=1000,gid=1000 \
               -v "$RUNNER_TEMP/x/HomeCoin:/pkg:ro" -v "$RUNNER_TEMP/dist:/dist:ro" -v "$PWD/tests:/tests:ro" \
-              "$image" sh -c 'sh /tests/linux-package.sh /dist/*.tar.gz /pkg' || failed="$failed $image"
+              "$image" sh -c 'sh /tests/linux-package.sh /dist/*.tar.gz /pkg' >"$out" 2>&1 || {
+                failed="$failed $image"
+                echo "::error title=$image::$(tail -n 15 "$out" | tr -d '\r' | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+              }
+            cat "$out"
             echo "::endgroup::"
           done
           test -z "$failed" || { echo "FAILED on:$failed"; exit 1; }

@@ -13,13 +13,15 @@ LEGACY_DATA_DIR = BASE_DIR / "data"  # up to 1.1.0 the data lived inside the pro
 
 def default_data_dir():
     """Per-user data folder, outside the program folder (so updating or uninstalling never touches it) and outside
-    Documents (often synced to OneDrive and under Controlled Folder Access): %LOCALAPPDATA%\\HomeCoin\\data on Windows.
+    Documents (often synced to OneDrive and under Controlled Folder Access): %LOCALAPPDATA%\\HomeCoin\\data on Windows,
+    ~/.local/share/HomeCoin/data on Linux (XDG_DATA_HOME only if absolute, as in install.sh: never inside the program).
     Not a temporary folder: Windows cleans %LOCALAPPDATA%\\Temp, not this one. HOMECOIN_DATA_DIR overrides it."""
     if os.environ.get("HOMECOIN_DATA_DIR"):
         return Path(os.environ["HOMECOIN_DATA_DIR"])
     if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
         return Path(os.environ["LOCALAPPDATA"]) / "HomeCoin" / "data"
-    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "HomeCoin" / "data"
+    xdg = os.environ.get("XDG_DATA_HOME") or ""
+    return (Path(xdg) if os.path.isabs(xdg) else Path.home() / ".local" / "share") / "HomeCoin" / "data"
 
 
 DATA_DIR = default_data_dir()

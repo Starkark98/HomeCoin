@@ -2550,12 +2550,16 @@ class DataFolder(unittest.TestCase):
     def test_default_folder(self):
         import os
         from pathlib import Path
-        saved = {k: os.environ.get(k) for k in ("HOMECOIN_DATA_DIR", "LOCALAPPDATA")}
+        base = "LOCALAPPDATA" if os.name == "nt" else "XDG_DATA_HOME"
+        saved = {k: os.environ.get(k) for k in ("HOMECOIN_DATA_DIR", base)}
         try:
             os.environ.pop("HOMECOIN_DATA_DIR", None)
-            os.environ["LOCALAPPDATA"] = str(self.root)
+            os.environ[base] = str(self.root)
             self.assertEqual(dbm.default_data_dir(), self.root / "HomeCoin" / "data")
             self.assertNotIn("temp", str(dbm.default_data_dir().relative_to(self.root)).lower())
+            if os.name != "nt":  # a relative folder would put the data inside the program
+                os.environ[base] = "relative"
+                self.assertEqual(dbm.default_data_dir(), Path.home() / ".local" / "share" / "HomeCoin" / "data")
             os.environ["HOMECOIN_DATA_DIR"] = str(self.root / "custom")
             self.assertEqual(dbm.default_data_dir(), Path(self.root / "custom"))
         finally:
