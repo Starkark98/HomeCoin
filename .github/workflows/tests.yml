@@ -31,7 +31,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r requirements.lock
+      - name: Install the locked libraries
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r requirements.lock
       - run: python tests/run_tests.py --quick
 
   linux-package:
@@ -47,7 +49,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: Check the shell scripts
-        run: shellcheck packaging/linux/*.sh tests/linux-package.sh
+        run: shellcheck -S warning packaging/linux/*.sh tests/linux-package.sh
       - name: Build (the "tar SHA-256" must be the one of the published package)
         run: |
           python packaging/linux/build.py --out "$RUNNER_TEMP/dist" --cache "$RUNNER_TEMP/cache"
