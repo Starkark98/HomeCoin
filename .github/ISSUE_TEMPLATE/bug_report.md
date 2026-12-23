@@ -19,8 +19,8 @@ The text shown in the app, a screenshot of the demo, or (ZIP version only) the l
 
 **Environment**
 - HomeCoin version (Settings → General → About HomeCoin, or at the bottom of the menu):
-- Installed with the installer, or the ZIP version:
-- Windows version:
+- Windows installer, Windows ZIP or Linux package:
+- System (Windows version, or Linux distribution and desktop):
 - Browser:
 - Interface language:
 - Reference currency:

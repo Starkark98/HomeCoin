@@ -11,6 +11,8 @@ manifest, its signature and, only when you click Update, the installer or ZIP. R
 How it is applied:
 - installed version (installer): the new signed-off installer runs silently and reopens HomeCoin;
 - ZIP version (.venv): the program files are replaced in place, with a copy of the old ones to roll back to;
+- Linux version (install.sh): the new package (its own Python included) is unpacked next to the installed one, started
+  once as a check, then the two folders are swapped; the old one is kept;
 - a development copy (git working tree) is never touched.
 The data folder is never part of an update; an encrypted database backup is made first anyway.
 """
@@ -22,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.error
 import urllib.parse
@@ -45,6 +48,7 @@ MAX_ASSET = 200 * 1024 * 1024
 TIMEOUT = 15
 # files of the program replaced by a ZIP update; anything else in the folder (.venv, data of old versions, demo-data) stays
 CODE_DIRS = ("homecoin", "static", "icon", "docs")
+LINUX_MARK = ".installed"  # written by install.sh: this folder belongs to HomeCoin and can be swapped as a whole
 
 
 class UpdateError(Exception):
@@ -161,12 +165,14 @@ def _asset_url(asset):
 # ------------------------------------------------------------------ apply
 
 def install_kind(base=None):
-    """installer | zip | dev | unknown: how this copy of HomeCoin was installed."""
+    """installer | zip | linux | dev | unknown: how this copy of HomeCoin was installed."""
     base = Path(base or dbm.BASE_DIR)
     if (base / ".git").exists():
         return "dev"
     if (base / "python" / "pythonw.exe").exists() and any(base.glob("unins*.exe")):
         return "installer"
+    if (base / LINUX_MARK).exists() and (base / "python" / "bin" / "python3").exists():
+        return "linux"
     if (base / ".venv").exists() and (base / "run.py").exists():
         return "zip"
     return "unknown"
@@ -181,7 +187,7 @@ def updates_dir():
 def download(manifest, kind, assets=None):
     """Downloads the file of this installation type into the updates folder and checks size and SHA-256.
     `assets`: names of the files attached to the release (from check()), to say clearly which one is missing."""
-    f = manifest["files"].get("installer" if kind == "installer" else "zip")
+    f = manifest["files"].get(kind if kind in ("installer", "linux") else "zip")
     if not f:
         raise UpdateError(i18n.t("The release has no file for this installation"))
     missing = i18n.t("{name} is not attached to the release v{version} on GitHub: install this version by hand, "
@@ -242,7 +248,7 @@ def apply_zip(zip_path, base=None, python=None, run=subprocess.run):
                     shutil.copyfileobj(src, out)
         new_lock, old_lock = stage / "requirements.lock", base / "requirements.lock"
         if new_lock.exists() and (not old_lock.exists() or new_lock.read_bytes() != old_lock.read_bytes()):
-            py = python or str(base / ".venv" / "Scripts" / "python.exe")
+            py = python or str(base / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python"))
             r = run([py, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--require-hashes",
                      "--only-binary=:all:", "-r", str(new_lock)], capture_output=True, text=True, timeout=900,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -283,6 +289,62 @@ def apply_zip(zip_path, base=None, python=None, run=subprocess.run):
     return rollback
 
 
+def _unpack_linux(archive, stage):
+    """Unpacks the verified Linux package into `stage`: only the HomeCoin/ folder, no links or paths leading outside it
+    (tarfile's "data" filter), nothing where data could be. Returns the program folder."""
+    try:
+        with tarfile.open(archive, "r:gz") as tf:
+            total = 0
+            for m in tf:
+                parts = m.name.split("/")
+                total += m.size
+                if parts[0] != "HomeCoin" or ".." in parts or not (m.isfile() or m.isdir() or m.issym()) \
+                        or (len(parts) > 1 and (parts[1] in ("data", ".venv", "demo-data", ".git") or parts[1].startswith("data."))) \
+                        or total > 500 * 1024 * 1024:
+                    raise UpdateError(i18n.t("The downloaded package is not valid: nothing was changed"))
+            tf.extractall(stage, filter="data")
+    except (tarfile.TarError, EOFError, OSError) as e:
+        raise UpdateError(i18n.t("The downloaded package is not valid: nothing was changed")) from e
+    new = stage / "HomeCoin"
+    if not all((new / p).is_file() for p in ("run.py", "homecoin/app.py", "python/bin/python3")):
+        raise UpdateError(i18n.t("The downloaded package is not valid: nothing was changed"))
+    return new
+
+
+def apply_linux(archive, base=None, run=subprocess.run):
+    """Replaces a Linux installation with the verified package. The new version, with its own Python and libraries, must
+    start on this system before anything is touched; then the folders are swapped (or put back on an error)."""
+    base = Path(base or dbm.BASE_DIR).resolve()
+    data = dbm.DATA_DIR.resolve()
+    if data == base or base in data.parents:  # HOMECOIN_DATA_DIR chosen inside the program: a swap would take it away
+        raise UpdateError(i18n.t("Your data folder is inside the program folder: move it out before updating"))
+    stage, previous = base.with_name(base.name + ".new"), base.with_name(base.name + ".previous")
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+    try:
+        new = _unpack_linux(archive, stage)
+        try:
+            r = run([str(new / "python" / "bin" / "python3"), "-E", "-s", "-c", "import homecoin.app"], cwd=str(new),
+                    env={**os.environ, "HOMECOIN_DATA_DIR": str(stage / "probe")}, capture_output=True, text=True, timeout=120)
+            problem = (r.stderr or "").strip()[-300:] if r.returncode else None
+        except (OSError, subprocess.SubprocessError) as e:
+            problem = str(e)
+        if problem is not None:
+            raise UpdateError(i18n.t("The new version does not start on this system: nothing was changed. {details}", details=problem))
+        (new / LINUX_MARK).touch()
+        shutil.rmtree(previous, ignore_errors=True)
+        try:
+            os.replace(base, previous)
+            os.replace(new, base)
+        except OSError as e:
+            if not base.exists() and previous.exists():
+                os.replace(previous, base)
+            raise UpdateError(i18n.t("Update interrupted, previous files restored: {e}", e=e)) from e
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return previous
+
+
 def launch_installer(exe):
     """Runs the verified installer silently; it closes this HomeCoin and opens the new one. Returns once it is running."""
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
@@ -298,6 +360,12 @@ def launch_installer(exe):
 def restart(base=None, port=8765):
     """Starts the updated HomeCoin (it waits for this one to free the port) without opening a new browser tab."""
     base = Path(base or dbm.BASE_DIR)
+    if os.name != "nt":
+        from . import linux
+        subprocess.Popen([*linux.python_args(base), str(base / "run.py"), "--port", str(port), "--no-browser", "--wait-port"],
+                         cwd=str(base), start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, close_fds=True)
+        return
     exe = Path(sys.executable)
     windowless = exe.name.lower() == "pythonw.exe"
     flags = (getattr(subprocess, "DETACHED_PROCESS", 0) if windowless else getattr(subprocess, "CREATE_NEW_CONSOLE", 0)) \

@@ -5227,6 +5227,7 @@ function updatePane() {
     : u.available ? `<span class="tag ai">${T('version {version} is available', { version: esc(u.latest) })}</span>` : u.checked ? `<span class="tag ok">✔ ${T('up to date')}</span>` : '';
   const how = { installer: T('The new installer runs by itself in the background and HomeCoin reopens.'),
     zip: T('The program files in this folder are replaced (a copy of the old ones is kept) and HomeCoin restarts.'),
+    linux: T('The program files in this folder are replaced (a copy of the old ones is kept) and HomeCoin restarts.'),
     dev: T('This is a development copy (a git working tree): update it with git. Nothing is installed from here.'),
     unknown: T('This copy cannot update itself: download the new version from GitHub.') }[u.kind];
   const action = !u.available ? ''
@@ -5289,7 +5290,8 @@ async function applyUpdate() {
       if (st.version === r.version) { busy.step(steps.length); location.replace('/'); return; }
     } catch { if (!down) { down = true; busy.step(4); } }  // the old version has stopped: restarting
     if (Date.now() - started > 180000) {
-      busy.note(T('This is taking longer than expected. If HomeCoin does not come back, open it again from its shortcut (or with HomeCoin.cmd in the ZIP version).'), true);
+      busy.note(u.kind === 'linux' ? T('This is taking longer than expected. If HomeCoin does not come back, open it again from the applications menu.')
+        : T('This is taking longer than expected. If HomeCoin does not come back, open it again from its shortcut (or with HomeCoin.cmd in the ZIP version).'), true);
     }
     setTimeout(poll, 2000);
   };
@@ -5363,7 +5365,7 @@ async function securityCheck(v) {
   btn.disabled = false; btn.textContent = T('🩺 Check now');
 }
 async function protectFolder() {
-  if (!(await confirmDialog(T('Make the HomeCoin data folder accessible only to your Windows user (plus the system and administrators)? Other accounts on this PC will no longer be able to read or change it. If something goes wrong, the permissions go back to how they were.'),
+  if (!(await confirmDialog(T('Make the HomeCoin data folder accessible only to your user (plus the system and administrators)? Other accounts on this PC will no longer be able to read or change it. If something goes wrong, the permissions go back to how they were.'),
     { ok: T('🔒 Protect'), danger: false, title: T('Protect the data folder') }))) return false;
   try {
     const x = await api('/auth/protect-folder', { method: 'POST' });
@@ -5378,7 +5380,7 @@ async function offerFolderProtection() {
   try {
     const { folder_others: others } = await api('/auth/folder');
     if (!others?.length) return;
-    if (!(await confirmDialog(`${T('Your data folder is also accessible to other accounts on this PC ({accounts}).', { accounts: others.join(', ') })} ${T('The data is encrypted, but they could copy it to try to guess the password, or delete it. Restrict it to your Windows user?')}`,
+    if (!(await confirmDialog(`${T('Your data folder is also accessible to other accounts on this PC ({accounts}).', { accounts: others.join(', ') })} ${T('The data is encrypted, but they could copy it to try to guess the password, or delete it. Restrict it to your user?')}`,
       { ok: T('🔒 Protect now'), danger: false, title: T('🛡️ Data folder protection') }))) {
       toast(T('You can do it any time from Settings → Security check'), 'info');
       return;

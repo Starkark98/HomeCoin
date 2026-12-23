@@ -19,3 +19,6 @@ docs/STORIA-SVILUPPO.md
 *.xlsx
 *.hcbackup
 homecoin-backup-*.json
+
+# Linux package built locally (packaging/linux/build.py)
+dist/

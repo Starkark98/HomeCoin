@@ -2,9 +2,9 @@
 
 # HomeCoin *by Starkark98*
 
-![Version](https://img.shields.io/badge/version-2.7.0-8b5cf6)
+![Version](https://img.shields.io/badge/version-2.8.0-8b5cf6)
 ![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13%20%7C%203.14-3776AB?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6)
 ![Data](https://img.shields.io/badge/data-encrypted%2C%20on%20your%20PC-16a34a)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-d97706)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support%20the%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/starkark98)
@@ -15,7 +15,7 @@ HomeCoin keeps track of your money in one place: accounts, expenses and income, 
 
 ![HomeCoin dashboard](docs/images/01-dashboard.png)
 
-> **Get started in two minutes:** download **`HomeCoin-Setup-<version>.exe`** from [Releases](https://github.com/Starkark98/HomeCoin/releases) and run it. No administrator rights, nothing else to install. Then follow [Your first five minutes](#your-first-five-minutes).
+> **Get started in two minutes:** download **`HomeCoin-Setup-<version>.exe`** from [Releases](https://github.com/Starkark98/HomeCoin/releases) and run it. On Linux, download **`HomeCoin-<version>-linux-x86_64.tar.gz`** and run its `install.sh` ([how](#on-linux)). No administrator rights, nothing else to install. Then follow [Your first five minutes](#your-first-five-minutes).
 > **Just curious?** Try the [demo](#try-the-demo-first) first: it opens HomeCoin with made-up data.
 
 ---
@@ -89,13 +89,13 @@ Every page is shown with a screenshot in the guide below. All screenshots come f
 
 ## What you need
 
-- A PC with **Windows 10 or 11** (64-bit).
+- A PC with **Windows 10 or 11** (64-bit), or a 64-bit PC (x86_64) with **Linux**: Ubuntu 20.04, Debian 11, Mint 20 or newer, Fedora, openSUSE, Arch and similar (any system with glibc 2.28 or newer).
 - A browser: Edge, Chrome or Firefox. HomeCoin opens inside it, but it does **not** go on the internet: it is a small program running on your own PC (a local web server on `127.0.0.1`, also called *localhost*).
-- For the ZIP version only: Python 3.12, 3.13 or 3.14 from python.org. The installer brings its own Python, so most people don't need this.
+- For the Windows ZIP version only: Python 3.12, 3.13 or 3.14 from python.org. The Windows installer and the Linux package bring their own Python, so most people don't need this.
 
 ## Install
 
-### With the installer (recommended)
+### On Windows, with the installer (recommended)
 
 1. Open the latest [release](https://github.com/Starkark98/HomeCoin/releases) and download **`HomeCoin-Setup-<version>.exe`**.
 2. *Optional but wise:* check that the file is genuine. Every file has a unique fingerprint (its SHA-256 hash): in PowerShell, type `Get-FileHash .\HomeCoin-Setup-<version>.exe` and compare the result with the one written in the release. If they match, the file is exactly the one published.
@@ -107,7 +107,25 @@ HomeCoin is installed for your Windows user only, in `%LOCALAPPDATA%\Programs\Ho
 - **Opening and closing.** Open HomeCoin from the Start menu or the desktop shortcut: it opens in your browser and runs in the background without a window. To stop it, use **⋯ → Close HomeCoin** (top right): the page that follows has **▶ Reopen HomeCoin**, which starts it again (the browser may ask once whether to open HomeCoin: allow it). If you click the shortcut while it is already running, it simply opens the page again.
 - **Uninstalling** removes the program and **keeps your data**, telling you where it is.
 
-### With the ZIP (if you prefer to use your own Python)
+### On Linux
+
+1. Open the latest [release](https://github.com/Starkark98/HomeCoin/releases) and download **`HomeCoin-<version>-linux-x86_64.tar.gz`**.
+2. *Optional but wise:* check that the file is genuine: `sha256sum HomeCoin-<version>-linux-x86_64.tar.gz` must show the fingerprint (SHA-256 hash) written in the release.
+3. Extract it (right-click → *Extract*, or the first command below), open a terminal in that folder and run `install.sh`, **without** `sudo`:
+
+   ```sh
+   tar -xzf HomeCoin-<version>-linux-x86_64.tar.gz
+   sh HomeCoin/install.sh
+   ```
+4. Choose whether HomeCoin should start when you log in (it then starts locked, without opening the browser). That's all: you can delete the extracted folder.
+
+HomeCoin is installed for your user only, in `~/.local/share/HomeCoin/app`, with its own Python: nothing is added to the system.
+
+- **Opening and closing.** Open HomeCoin from the applications menu (or type `~/.local/bin/homecoin` in a terminal). To stop it, use **⋯ → Close HomeCoin**: **▶ Reopen HomeCoin** on the page that follows starts it again.
+- **Uninstalling:** close HomeCoin and run `sh ~/.local/share/HomeCoin/app/uninstall.sh`. It removes the program and **keeps your data**, telling you where it is.
+- **Options:** `install.sh --autostart` or `--no-autostart` (no question asked; run it again to change your mind), `homecoin --port 9000` (another port), `homecoin --no-browser`.
+
+### On Windows, with the ZIP (if you prefer to use your own Python)
 
 1. Install Python 3.12, 3.13 or 3.14 from python.org (for example `winget install Python.Python.3.12 --scope user`). The Microsoft Store version does not work.
 2. Download **`HomeCoin-v<version>.zip`** from the release and extract it into a folder of yours, for example `C:\Tools\HomeCoin`.
@@ -145,10 +163,11 @@ Finally, download a first **encrypted backup** (Settings → Backup & data → *
 
 The demo opens HomeCoin with two sample spaces and 18 months of made-up data, so you can click around without entering anything. It uses its own separate folder, is recreated at every start and never touches your real data. Online features are off.
 
-- **ZIP version:** double-click **`HomeCoin-Demo.cmd`**.
-- **Installed version:** press *Win + R* and run `"%LOCALAPPDATA%\Programs\HomeCoin\python\pythonw.exe" "%LOCALAPPDATA%\Programs\HomeCoin\demo.py"`. Close it with **⋯ → Close HomeCoin**.
+- **Windows, ZIP version:** double-click **`HomeCoin-Demo.cmd`**.
+- **Linux:** in a terminal, run `cd ~/.local/share/HomeCoin/app && python/bin/python3 demo.py`. Close it with *Ctrl+C* or **⋯ → Close HomeCoin**.
+- **Windows, installed version:** press *Win + R* and run `"%LOCALAPPDATA%\Programs\HomeCoin\python\pythonw.exe" "%LOCALAPPDATA%\Programs\HomeCoin\demo.py"`. Close it with **⋯ → Close HomeCoin**.
 
-The sign-in screen shows the demo password. The sample data is in the language of your Windows; if you change the language in Settings, the demo uses it the next time you start it. Its amounts are in euros (you can switch the currency label in Settings). The demo includes every feature: a household with a mortgage, a car loan, bills, a fair split, budgets and goals; a personal space with salary, a credit card, a broker with ETFs, a pension fund and a rebalancing target. On the Import page, **Try it with a sample bank statement** loads a made-up statement to see how importing works.
+The sign-in screen shows the demo password. The sample data is in the language of your system; if you change the language in Settings, the demo uses it the next time you start it. Its amounts are in euros (you can switch the currency label in Settings). The demo includes every feature: a household with a mortgage, a car loan, bills, a fair split, budgets and goals; a personal space with salary, a credit card, a broker with ETFs, a pension fund and a rebalancing target. On the Import page, **Try it with a sample bank statement** loads a made-up statement to see how importing works.
 
 ---
 
@@ -265,7 +284,7 @@ You can change the pages of a space at any time in Settings → Spaces.
 **What it is for.** The first page you see: your finances at a glance for the period you choose.
 
 ![Dashboard in the dark theme](docs/images/02-dashboard-dark.png)
-*The Dashboard in the dark theme (it follows Windows, or choose it in Settings).*
+*The Dashboard in the dark theme (it follows your system, or choose it in Settings).*
 
 **What you see**
 - **Total net worth**, **Income** (with what came from other spaces, or the monthly average), **Money out** (spending plus money given to other spaces) and **Savings** with the savings rate. Under income, money out and savings, **Previous period** compares them with the period just before, of the same length and up to the same day (*This month* until the 17th against last month until the 17th): ▲▼ in green when it is good news, red when it is not. Point at it for the dates and the amount;
@@ -762,7 +781,7 @@ An encrypted backup of the database is saved before the change; each option can 
 
 | Tab | What you find |
 |---|---|
-| **🎨 General** | theme (light, dark or the same as Windows), [language and currency](#language-and-currency), *Hide amounts*, the shortcuts, and **About HomeCoin**: your version, Help, Support and Close HomeCoin |
+| **🎨 General** | theme (light, dark or the same as your system), [language and currency](#language-and-currency), *Hide amounts*, the shortcuts, and **About HomeCoin**: your version, Help, Support and Close HomeCoin |
 | **🗂️ Spaces** | create, edit, archive [spaces](#spaces) and choose their pages; *Open* switches to a space |
 | **🔐 Security** | the **security check**, password, recovery key, auto-lock, lock now, and the advanced *Import code* |
 | **💾 Backup & data** | download or restore a backup, automatic backups, export, where your data is (see [Backups](#backups)) |
@@ -773,7 +792,7 @@ An encrypted backup of the database is saved before the change; each option can 
 
 **The security check** (🩺 *Check now*) looks at each protection and shows ✔ (fine), ⚠ (needs fixing, with the button to fix it) or ✖ (problem):
 - **Database encrypted and intact**, with no unencrypted files in the data folder;
-- **Data folder restricted to your user** (with **🔒 Protect** if other Windows users could open it);
+- **Data folder restricted to your user** (with **🔒 Protect** if other users of the PC could open it);
 - **Password** and **recovery key** protected with the current key strengthening (with **🔑 Generate new** for an old recovery key);
 - **Auto-lock** (30 minutes or less is better);
 - **Import code** not left active.
@@ -807,7 +826,7 @@ An encrypted backup of the database is saved before the change; each option can 
 - **Restore** (⬆ Restore) replaces all current data with a downloaded backup; HomeCoin saves a copy of the current data first. A backup opens only in HomeCoin, with the password (or recovery key) that was valid when it was made.
 - **Export:** all transactions to CSV or Excel, and the annual report from Reports. Exports are **not encrypted**: HomeCoin reminds you before each one.
 
-**Where the data is:** `%LOCALAPPDATA%\HomeCoin\data` (for example `C:\Users\you\AppData\Local\HomeCoin\data`), shown at the bottom of Settings → Backup & data. It is outside the program folder, so updating or uninstalling never touches it, and outside Documents, which is often synced to the cloud. It is not a temporary folder. If you used HomeCoin 1.1 or older, your data was moved there automatically the first time you started 1.2, checked file by file; the old folder is kept as `data.migrated-<date>` until you delete it.
+**Where the data is:** on Windows `%LOCALAPPDATA%\HomeCoin\data` (for example `C:\Users\you\AppData\Local\HomeCoin\data`), on Linux `~/.local/share/HomeCoin/data`; it is shown at the bottom of Settings → Backup & data. It is outside the program folder, so updating or uninstalling never touches it, and outside Documents, which is often synced to the cloud. It is not a temporary folder. If you used HomeCoin 1.1 or older, your data was moved there automatically the first time you started 1.2, checked file by file; the old folder is kept as `data.migrated-<date>` until you delete it.
 
 ## Moving to a new PC
 
@@ -815,12 +834,15 @@ An encrypted backup of the database is saved before the change; each option can 
 2. On the new PC: install HomeCoin and go through the first start (any password).
 3. Settings → Backup & data → **Restore**, choose the file and enter the password **of the old installation**.
 
+It works in the same way between Windows and Linux: a backup made on one opens on the other.
+
 ## Updates
 
 When a new version is published, a small **⬆ HomeCoin x.y.z is available** label appears at the top and a dot on Settings. Open Settings → **Updates**, read what's new and click **Update**:
 
 - While it works, the whole window is covered by a box with the steps (download, signature and SHA-256 check, encrypted backup, installation, restart), a moving bar and the time passed: nothing can be clicked until it is done.
 - **Installed version:** the new installer runs by itself in the background and HomeCoin reopens. The page reloads on its own.
+- **Linux:** the new version is unpacked next to the current one and started once as a check; only if it works on your system does it take its place (the previous one is kept in `~/.local/share/HomeCoin/app.previous`) and HomeCoin restarts.
 - **ZIP version:** the program files are replaced in place (a copy of the old ones is kept) and HomeCoin restarts.
 
 Your data is never part of an update, and an encrypted backup is saved first. How it stays safe:
@@ -830,7 +852,7 @@ Your data is never part of an update, and an encrypted backup is saved first. Ho
 - every downloaded file is checked against its fingerprint (SHA-256 hash) before anything is installed;
 - nothing happens until you click **Update**.
 
-**Check automatically** (on by default) asks GitHub at most once a day, after you sign in, and sends nothing about you; **Check now** does it right away. You can always install a new version by hand too: run the new installer, or extract the new ZIP over the old folder.
+**Check automatically** (on by default) asks GitHub at most once a day, after you sign in, and sends nothing about you; **Check now** does it right away. You can always install a new version by hand too: run the new installer (on Linux, the `install.sh` of the new package), or extract the new ZIP over the old folder.
 
 ## Privacy and security
 
@@ -840,7 +862,7 @@ Your data is never part of an update, and an encrypted backup is saved first. Ho
 - **Only your PC can reach it.** HomeCoin listens on `127.0.0.1` (the loopback address), which other computers cannot reach, and refuses requests coming from other websites.
 - **Encrypted data** (encryption at rest). The database and every backup are encrypted with AES-256. The key that unlocks them is itself locked by your password and by your recovery key (through a deliberately slow key derivation, scrypt, that makes guessing passwords very expensive), and stays in memory only while HomeCoin is unlocked.
 - **Locked by default.** When HomeCoin starts, nothing can be read until you enter the password; it locks again after inactivity.
-- **Your Windows folder.** The security check verifies whether other Windows users on the same PC could open your data folder (its access control list) and can restrict it to you, SYSTEM and the administrators with one click. It uses the standard Windows tools `icacls` and `whoami`, so it also works where a company policy restricts PowerShell.
+- **Your data folder.** The security check verifies whether other users of the same PC could open your data folder (its permissions) and can restrict it to you, the system and the administrators with one click. On Linux the folder is created readable only by you (mode 700). On Windows the check reads the access control list and uses the standard Windows tools `icacls` and `whoami`, so it also works where a company policy restricts PowerShell.
 
 <details>
 <summary><b>Technical details</b> (for those who want to check)</summary>
@@ -916,9 +938,13 @@ Your data is never part of an update, and an encrypted backup is saved first. Ho
 
 **Windows says "Windows protected your PC".** The installer is not code-signed yet. Check the SHA-256 shown in the release (see [Install](#install)), then click *More info → Run anyway*. On some work PCs, company security rules block unsigned programs completely: use the ZIP version or ask your IT department.
 
+**On Linux, `install.sh` says HomeCoin cannot run on this system.** The system is older than the ones listed in [What you need](#what-you-need), or uses musl instead of glibc (Alpine). There is no package for ARM processors (Raspberry Pi) yet.
+
+**On Linux, HomeCoin is not in the applications menu.** Log out and back in, or start it with `~/.local/bin/homecoin`. Emoji shown as empty squares: install your distribution's color emoji font (for example `fonts-noto-color-emoji` on Debian and Ubuntu).
+
 **I forgot my password.** Use *Forgot your password? Use the recovery key* on the sign-in screen. Without both the password and the recovery key the data cannot be opened by anyone: this is what keeps it safe.
 
-**The page says HomeCoin is closed, or doesn't open.** Start it again from its shortcut (or `HomeCoin.cmd`). If another program uses port 8765, start the ZIP version with `HomeCoin.cmd --port 9000`.
+**The page says HomeCoin is closed, or doesn't open.** Start it again from its shortcut (or `HomeCoin.cmd`; on Linux, `~/.local/bin/homecoin`). If another program uses port 8765, choose another one: `HomeCoin.cmd --port 9000` with the ZIP version, `~/.local/bin/homecoin --port 9000` on Linux.
 
 **An account balance does not match my bank.** Check the opening balance of the account (✏️ Edit), then look for missing or duplicated transactions: the account's **⋯ → Check for money recorded twice** helps, and so does filtering Transactions by that account and period.
 
@@ -928,7 +954,7 @@ Your data is never part of an update, and an encrypted backup is saved first. Ho
 
 **My investment return looks too high or too low.** Check that every transfer into the account is recorded, that prices are up to date (🌐 Update prices) and that investment plan purchases have their real price (✏️ Verify).
 
-**The security check says the data folder is also accessible to other accounts.** It happens when the data is in a folder that other users of the PC can open (for example a folder you chose yourself under `C:\`). The data is encrypted anyway, but they could copy or delete it: click **🔒 Protect** next to the warning to restrict the folder to your Windows user. If anything goes wrong, the previous permissions are put back.
+**The security check says the data folder is also accessible to other accounts.** It happens when the data is in a folder that other users of the PC can open (for example a folder you chose yourself under `C:\`). The data is encrypted anyway, but they could copy or delete it: click **🔒 Protect** next to the warning to restrict the folder to your user. If anything goes wrong, the previous permissions are put back.
 
 **A recurring bill says it "costs more than before".** Its last payment was higher than the usual one. HomeCoin only tells you: if the new price stays, open the item (✏️) and update its amount; if it was a one-off, nothing to do: the next normal payment makes the signal go away.
 
@@ -942,7 +968,7 @@ Your data is never part of an update, and an encrypted backup is saved first. Ho
 
 ## Limitations
 
-- Windows only. The Python code itself is portable, but the launchers and the folder protection are written for Windows and it is untested elsewhere.
+- Windows and Linux on 64-bit PCs (x86_64). No macOS or ARM version. The Linux version is new (2.8.0): every version is tested automatically on several distributions, but not by hand on every desktop environment. If something looks wrong in the menu or the icon, please open an [issue](https://github.com/Starkark98/HomeCoin/issues).
 - One user per installation: HomeCoin is a personal tool, not a server. Never expose it on a network.
 - Bank statement formats vary: columns are recognized automatically, but some files may need a quick check in the preview.
 - Prices come from Yahoo Finance and may be delayed, incomplete or missing for some funds.
@@ -977,7 +1003,7 @@ homecoin/   app.py (API) · db.py (encrypted database, backups) · security.py (
             tools.py (mortgage, investments, rebalancing, prices) · importer.py (CSV/Excel) · audit.py (activity log)
             funds.py (fund compositions) · portfolio.py (portfolio analysis) · insights.py (price increases, unusual
             spending, year in brief) · i18n.py (languages) · updater.py (signed updates) · demo.py (sample data)
-            util.py (amounts, dates, currencies)
+            util.py (amounts, dates, currencies) · linux.py (menu entry, start at login, homecoin:// link)
 static/     index.html · css/app.css · js/app.js · js/theme.js · img/logo.svg
             vendor/ (chart.umd.min.js, flags/, world.json)
             i18n/<language>.json (one file per language)
@@ -985,6 +1011,8 @@ icon/       app icons
 docs/       images used by this guide
 run.py      starts HomeCoin                  demo.py    starts the demo
 setup.ps1   prepares the ZIP version         HomeCoin.cmd / HomeCoin-Demo.cmd    double-click launchers
+packaging/  linux/ (build.py, install.sh, uninstall.sh): the Linux package
+tests/      automated tests, made-up data only (see tests/README.md)
 ```
 
 </details>
@@ -1011,7 +1039,7 @@ HomeCoin is provided **"as is", without warranty of any kind**, as stated in the
 - In no event shall the author or contributors be liable for any claim, damages or other liability, including data loss, financial loss or decisions taken on the basis of HomeCoin, arising from the use of or inability to use this software.
 - HomeCoin is an **independent project**, not affiliated with, endorsed by or supported by any bank, broker or data provider mentioned here.
 
-**Trademarks.** Microsoft, Windows, Microsoft Edge and Excel are trademarks of the Microsoft group of companies. Google Chrome is a trademark of Google LLC. Firefox is a trademark of the Mozilla Foundation. Yahoo and Yahoo Finance are trademarks of Yahoo Inc. Python is a trademark of the Python Software Foundation. Claude and Claude Code are trademarks of Anthropic, PBC. All other trademarks belong to their owners and are used here only to identify them.
+**Trademarks.** Microsoft, Windows, Microsoft Edge and Excel are trademarks of the Microsoft group of companies. Google Chrome is a trademark of Google LLC. Firefox is a trademark of the Mozilla Foundation. Yahoo and Yahoo Finance are trademarks of Yahoo Inc. Linux is the registered trademark of Linus Torvalds. Python is a trademark of the Python Software Foundation. Claude and Claude Code are trademarks of Anthropic, PBC. All other trademarks belong to their owners and are used here only to identify them.
 
 ## License
 
@@ -1031,4 +1059,4 @@ Any copy or modified version must keep the [LICENSE](LICENSE) file, including th
 
 ---
 
-*HomeCoin by **Starkark98** · v2.7.0 · see the [changelog](CHANGELOG.md)*
+*HomeCoin by **Starkark98** · v2.8.0 · see the [changelog](CHANGELOG.md)*

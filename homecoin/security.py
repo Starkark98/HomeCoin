@@ -157,8 +157,8 @@ def check_password(pw):
         raise AuthError(i18n.t("Password too easy to guess: use a phrase or a mix of words, numbers and symbols"))
 
 
-# ------------------------------------------------- data folder permissions (Windows)
-# Done with the Windows tools icacls and whoami, not PowerShell: on PCs where a company policy runs PowerShell in
+# ------------------------------------------------- data folder permissions
+# Linux: the folder's mode (only the owner: 700). Windows: done with the Windows tools icacls and whoami, not PowerShell: on PCs where a company policy runs PowerShell in
 # "constrained language mode" (common on work PCs) the PowerShell way failed and the check said "cannot be checked".
 # SIDs are independent of the Windows language. SDDL short names and SIDs of the trusted accounts: SYSTEM,
 # Administrators, and "creator owner" / "owner rights" (they stand for the owner, i.e. your user)
@@ -207,9 +207,12 @@ def _allowed_sids(path):
 
 def data_dir_access(path=None):
     """Who else (besides your user, SYSTEM and administrators) can access the data folder: list of names.
-    None if it cannot be checked (non-Windows system or error)."""
+    None if it cannot be checked."""
     if os.name != "nt":
-        return None
+        try:  # anyone else needs a permission on the folder itself to reach what is inside
+            return [i18n.t("other users of this PC")] if os.stat(path or dbm.DATA_DIR).st_mode & 0o077 else []
+        except OSError:
+            return None
     try:
         me = _my_sid()
         return [_SID_NAMES.get(s, s) for s in _allowed_sids(path or dbm.DATA_DIR) if s not in _TRUSTED_SIDS | {me}]
@@ -221,9 +224,12 @@ def restrict_data_dir(path=None):
     """Restrict the data folder to your user, SYSTEM and administrators. Permissions are set only on the
     folder; files inherit them (reset). Afterwards, check that keystore and database can still be read: otherwise
     restore the previous permissions (inherited from the parent folder)."""
-    if os.name != "nt":
-        raise AuthError(i18n.t("Available on Windows only"))
     d = Path(path or dbm.DATA_DIR)
+    if os.name != "nt":
+        os.chmod(d, 0o700)
+        if data_dir_access(d):  # a disk without Linux permissions (for example a USB drive)
+            raise RuntimeError(i18n.t("other accounts can still open the folder"))
+        return []
     try:
         me = _my_sid()
         # no inheritance from the parent folder, only the three allowed accounts (inherited by files and subfolders)…

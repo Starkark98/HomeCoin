@@ -1,7 +1,8 @@
 """HomeCoin launcher: local server on 127.0.0.1, then opens the browser.
 
 Works with a console (HomeCoin.cmd) or without one (pythonw.exe, used by the installer's shortcuts): without a console,
-messages that need attention are shown in a Windows message box. --background: no browser (start with Windows)."""
+messages that need attention are shown in a Windows message box (on Linux, started from the menu, as a notification).
+--background: no browser (start with Windows, or at login on Linux)."""
 import argparse
 import os
 import socket
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from waitress import serve
 
-from homecoin import db
+from homecoin import db, linux
 from homecoin.app import VERSION, create_app
 
 NO_CONSOLE = sys.stdout is None  # pythonw.exe: print() writes nowhere
@@ -23,6 +24,8 @@ def tell(text, error=False):
     """Message for the user: on the console, or in a message box when there is no console (errors only)."""
     if not NO_CONSOLE:
         print(text)
+        if error and sys.platform == "linux" and not sys.stdout.isatty():
+            linux.notify(text.strip())
     elif error and sys.platform == "win32":
         import ctypes
         ctypes.windll.user32.MessageBoxW(None, text.strip(), "HomeCoin", 0x10)  # error icon
@@ -34,11 +37,19 @@ def port_in_use(port):
 
 
 def register_link(port):
-    """homecoin:// for the current user (Windows, no administrator): the "Reopen HomeCoin" button of the page shown
+    """homecoin:// for the current user (no administrator): the "Reopen HomeCoin" button of the page shown
     after closing HomeCoin starts it again. The command is fixed and never receives the link's text (no %1): a page can
     only start HomeCoin, locked as always, nothing else. Rewritten at every start, so it follows the install in use
     (installer, ZIP or a moved folder). Not in the demo; a failure here never stops HomeCoin."""
-    if sys.platform != "win32" or os.environ.get("HOMECOIN_DEMO"):
+    if os.environ.get("HOMECOIN_DEMO"):
+        return
+    if sys.platform == "linux":
+        try:
+            linux.register_link(port)
+        except (OSError, ValueError):
+            pass
+        return
+    if sys.platform != "win32":
         return
     try:
         import winreg
@@ -71,9 +82,11 @@ def main():
     p = argparse.ArgumentParser(description="HomeCoin - household finance manager")
     p.add_argument("--port", type=port_number, default=8765, help="local port (1024-65535, default 8765)")
     p.add_argument("--no-browser", action="store_true", help="do not open the browser at startup")
-    p.add_argument("--background", action="store_true", help="start locked without opening the browser (start with Windows)")
+    p.add_argument("--background", action="store_true", help="start locked without opening the browser (start with the PC)")
     p.add_argument("--wait-port", action="store_true", help=argparse.SUPPRESS)  # after an update: the old process is exiting
     args = p.parse_args()
+    if os.name != "nt":
+        os.umask(0o077)  # data, backups and exports: files only this user can open
     url = f"http://127.0.0.1:{args.port}/"
     browser = not (args.no_browser or args.background)
     for _ in range(150 if args.wait_port else 0):

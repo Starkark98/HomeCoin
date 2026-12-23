@@ -236,6 +236,7 @@ DYNAMIC_TEXTS = (
     "Multiple transactions deleted", "Category changed on multiple transactions", "Transactions excluded from reports",
     "Transactions included in reports",
     "HomeCoin closed", "HomeCoin updated",  # activity log actions written directly (audit.OTHER_ACTIONS)
+    "Data folder restricted to your Windows user",  # activity log rows written up to 2.7.0
 )
 
 

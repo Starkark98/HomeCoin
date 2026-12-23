@@ -5,3 +5,5 @@
 *.png binary
 *.jpg binary
 *.ico binary
+# Linux scripts: always LF, or they do not run
+*.sh  text eol=lf

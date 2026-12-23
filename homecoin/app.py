@@ -32,7 +32,7 @@ from . import updater
 from . import util
 from .util import FREQUENCIES, add_months, months_between, parse_date, parse_number, rule_matches
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 STATIC_DIR = dbm.BASE_DIR / "static"
 KINDS = ("expense", "income", "transfer")
 ACCOUNT_TYPES = ("corrente", "risparmio", "credito", "prepagata", "contanti", "investimenti", "altro")
@@ -545,7 +545,7 @@ def create_app(port):
 
     @app.post("/api/auth/protect-folder")
     def auth_protect_folder():
-        """At the user's request: data folder accessible only to their Windows user (plus SYSTEM and administrators)."""
+        """At the user's request: data folder accessible only to their user (plus the system and administrators)."""
         if DEMO:
             raise ApiError(i18n.t("Not needed in the demo version"))
         try:
@@ -606,7 +606,7 @@ def create_app(port):
                 "latest": info.get("latest") if latest else None, "available": available,
                 "notes": str(info.get("notes") or "") if available else "",
                 "url": info.get("url") if available else updater.RELEASE_PAGE, "kind": kind, "demo": DEMO,
-                "can_apply": available and kind in ("installer", "zip") and not DEMO, "error": error}
+                "can_apply": available and kind in ("installer", "zip", "linux") and not DEMO, "error": error}
 
     @app.get("/api/update")
     def update_get():
@@ -656,7 +656,7 @@ def create_app(port):
         kind = updater.install_kind()
         if kind == "dev":
             raise ApiError(i18n.t("This is a development copy (git): update it with git, not from here"))
-        if kind not in ("installer", "zip"):
+        if kind not in ("installer", "zip", "linux"):
             raise ApiError(i18n.t("Automatic updates are not available for this installation: download the new version from GitHub"))
         if not update_busy.acquire(blocking=False):
             raise ApiError(i18n.t("An update is already in progress"), 409)
@@ -670,12 +670,12 @@ def create_app(port):
                 if kind == "installer":
                     updater.launch_installer(path)  # it closes this process and reopens HomeCoin
                 else:
-                    updater.apply_zip(path)
+                    (updater.apply_linux if kind == "linux" else updater.apply_zip)(path)
                     (app.config.get("HC_RESTART") or updater.restart)(port=port)
             except updater.UpdateError as e:
                 raise ApiError(str(e), 502)
             try:  # logged now: the database is closed before exiting
-                audit.write("security", "HomeCoin updated", f"{VERSION} → {info['latest']} ({'installer' if kind == 'installer' else 'ZIP'})")
+                audit.write("security", "HomeCoin updated", f"{VERSION} → {info['latest']} ({dict(installer='installer', linux='Linux').get(kind, 'ZIP')})")
             except Exception:
                 pass
             vault.lock_now()
@@ -2327,7 +2327,8 @@ def create_app(port):
             if d:
                 p = Path(d)
                 if not p.is_absolute():
-                    raise ApiError(i18n.t("Write the full path of the folder (for example D:\\Backup\\HomeCoin)"))
+                    raise ApiError(i18n.t("Write the full path of the folder (for example {example})",
+                                          example="D:\\Backup\\HomeCoin" if os.name == "nt" else str(Path.home() / "HomeCoin-backup")))
                 try:
                     p.mkdir(parents=True, exist_ok=True)
                     (p / ".hc-write-test").write_bytes(b"")
@@ -2351,6 +2352,9 @@ def create_app(port):
         folder.mkdir(parents=True, exist_ok=True)
         if hasattr(os, "startfile"):
             os.startfile(str(folder))  # noqa: S606 - a local folder chosen by the user
+        else:
+            from . import linux
+            threading.Thread(target=linux._tool, args=("xdg-open", str(folder)), daemon=True).start()
         g.audit_skip = True
         return jsonify(ok=True, folder=str(folder))
 

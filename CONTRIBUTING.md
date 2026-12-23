@@ -30,13 +30,16 @@ Thanks for your interest in improving HomeCoin!
 
 ## Testing your change
 
-- Run the demo (`HomeCoin-Demo.cmd` in the ZIP version) and check the pages you touched, in light and dark theme and at least in English and in German (the longest texts), with the browser console free of errors. If you add a feature, add sample data for it to the demo (`homecoin/demo.py`).
-- For automated tests use a temporary data folder (environment variable `HOMECOIN_DATA_DIR`), never your real data folder (`%LOCALAPPDATA%\HomeCoin\data`).
-- Before every release the maintainer also runs a regression and fuzz test suite (made-up data only).
+- Run the demo (`HomeCoin-Demo.cmd` in the ZIP version, `python demo.py` on Linux) and check the pages you touched, in light and dark theme and at least in English and in German (the longest texts), with the browser console free of errors. If you add a feature, add sample data for it to the demo (`homecoin/demo.py`).
+- For automated tests use a temporary data folder (environment variable `HOMECOIN_DATA_DIR`), never your real data folder (`%LOCALAPPDATA%\HomeCoin\data` on Windows, `~/.local/share/HomeCoin/data` on Linux).
+- Run the test suite: `python tests/run_tests.py` (made-up data only, about two minutes; see [tests/README.md](tests/README.md)). GitHub Actions runs it on Windows and Linux at every push and pull request.
+- HomeCoin runs on Windows and Linux: keep system-specific code behind a check (`os.name`, `sys.platform`), and existing installations of both working.
 
 ## Dependencies
 
-`requirements.txt` lists the accepted ranges; `requirements.lock` pins the exact versions with their SHA-256 and is what `setup.ps1` installs (`pip install --require-hashes --only-binary=:all:`). To move to new versions: install and test them, check them with `pip-audit`, then regenerate the lock with the wheels for Windows 64-bit and Python 3.12, 3.13 and 3.14 (`pip download --no-deps --only-binary=:all: --platform win_amd64 --python-version 3.12 …`, same for 3.13 and 3.14, and the SHA-256 of each file). The installer bundles Python 3.14 with the same locked libraries.
+`requirements.txt` lists the accepted ranges; `requirements.lock` pins the exact versions with their SHA-256 and is what `setup.ps1` installs (`pip install --require-hashes --only-binary=:all:`). To move to new versions: install and test them, check them with `pip-audit`, then regenerate the lock with the wheels for Windows and Linux 64-bit and Python 3.12, 3.13 and 3.14 (`pip download --no-deps --only-binary=:all: --platform win_amd64 --python-version 3.12 …`, the same with `--platform manylinux_2_28_x86_64` and the older and newer manylinux tags, and the SHA-256 of each file). The Windows installer and the Linux package bundle Python 3.14 with the same locked libraries.
+
+The Linux package is built by `packaging/linux/build.py`, on Windows or Linux, from the versioned files, the lock and a Python pinned by SHA-256 ([python-build-standalone](https://github.com/astral-sh/python-build-standalone)). The `.tar` it contains is the same byte for byte wherever it is built.
 
 ## License of contributions
 

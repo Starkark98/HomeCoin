@@ -2,6 +2,19 @@
 
 All notable changes to HomeCoin are listed here, newest first.
 
+## 2.8.0 — 2026-12-23
+
+**New**
+- **HomeCoin for Linux**, with the same features as on Windows: one package for 64-bit PCs (Ubuntu 20.04, Debian 11, Mint 20 or newer, Fedora, openSUSE, Arch and similar) with its own Python included. `install.sh` installs it for your user only, without administrator rights: applications menu, optional start at login, *Reopen HomeCoin* after closing it, and an uninstaller that keeps your data. See [Install](README.md#on-linux).
+- **One-click updates on Linux too**, signed and checked like the Windows ones. The new version is started once as a check before it takes the place of the current one, which is kept.
+- **Backups move between Windows and Linux**: one made on a system opens on the other.
+- **The test suite is now public** (`tests/`): regression, random input and upgrade tests, on made-up data. GitHub runs them on Windows and Linux at every change, and tries the Linux package on several distributions.
+
+**Improved**
+- On Linux the data folder is created readable only by you, and the security check verifies it.
+- Messages about the data folder speak of your user, not of your Windows user.
+- On Windows nothing changes in how HomeCoin is installed, updated or started; the database format is the same as 2.7.0.
+
 ## 2.7.0 — 2026-11-17
 
 **New**

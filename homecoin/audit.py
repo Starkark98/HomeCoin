@@ -27,7 +27,7 @@ EVENTS = {
     "auth_import_token": ("security", "Temporary import code created"),
     "auth_import_token_revoke": ("security", "Temporary import code revoked"),
     "auth_settings": ("security", "Auto-lock changed"),
-    "auth_protect_folder": ("security", "Data folder restricted to your Windows user"),
+    "auth_protect_folder": ("security", "Data folder restricted to your user"),
     "portfolio_create": ("change", "Space created"),
     "portfolio_update": ("change", "Space edited"),
     "portfolio_delete": ("delete", "Space deleted"),
